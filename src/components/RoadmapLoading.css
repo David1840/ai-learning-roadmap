@@ -1,0 +1,220 @@
+/* ======================================================================
+   RoadmapLoading — "AI Roadmap Construction"
+   A premium, lightweight loading experience that visualizes an AI
+   building a personalized learning path from "YOU" to the user's goal.
+   Pure SVG + CSS keyframes. No libraries, no image assets.
+   Colors reuse the app's theme tokens (see styles.css) so it stays
+   on-brand: warm cream background, blue accents, amber highlights.
+   ====================================================================== */
+
+.roadmap-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 36px;
+  gap: 16px;
+  text-align: center;
+}
+
+/* ---------- Headings / status text ---------- */
+.rl-heading {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--text);
+  margin: 0;
+}
+
+.rl-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+  max-width: 420px;
+  line-height: 1.5;
+}
+
+/* Rotating status line — reserve height so layout doesn't jump. */
+.rl-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-2);
+}
+
+.rl-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(74, 144, 217, 0.5);
+  animation: rl-pulse 1.4s ease-out infinite;
+}
+@keyframes rl-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(74, 144, 217, 0.45); }
+  70%  { box-shadow: 0 0 0 8px rgba(74, 144, 217, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(74, 144, 217, 0); }
+}
+
+.rl-status-text {
+  animation: rl-fade 0.4s ease-out;
+}
+@keyframes rl-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Stage / canvas ---------- */
+.rl-stage {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 5 / 6;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 20% 0%, rgba(74, 144, 217, 0.10), transparent 60%),
+    radial-gradient(90% 60% at 90% 100%, rgba(232, 163, 61, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--bg-elev), var(--card-2));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.rl-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Ambient AI particle network (behind the path) ---------- */
+.rl-particle {
+  fill: var(--accent);
+  opacity: 0.25;
+  animation: rl-float 6s ease-in-out infinite;
+}
+.rl-particle:nth-child(2n) { fill: var(--amber); opacity: 0.22; animation-duration: 7.5s; }
+.rl-particle:nth-child(3n) { opacity: 0.16; animation-duration: 5.2s; }
+@keyframes rl-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* A soft pulse traveling along the network lines. */
+.rl-datastream {
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0.3;
+  stroke-dasharray: 4 10;
+  animation: rl-stream 3.5s linear infinite;
+}
+@keyframes rl-stream {
+  to { stroke-dashoffset: -140; }
+}
+
+/* ---------- The building path (glowing connector) ---------- */
+.rl-path-track {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.rl-path-glow {
+  fill: none;
+  stroke: url(#rl-line);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  /* pathLength is normalized to 100 in the JSX so the dash math is simple */
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: rl-draw 6s ease-in-out infinite;
+  filter: url(#rl-soft);
+}
+@keyframes rl-draw {
+  0%   { stroke-dashoffset: 100; }
+  70%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* ---------- Nodes appearing one-by-one ---------- */
+.rl-node {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-node-in 6s ease-in-out infinite;
+}
+.rl-node-0 { animation-delay: 0s; }
+.rl-node-1 { animation-delay: 0.7s; }
+.rl-node-2 { animation-delay: 1.4s; }
+.rl-node-3 { animation-delay: 2.1s; }
+.rl-node-4 { animation-delay: 2.8s; }
+.rl-node-5 { animation-delay: 3.5s; }
+@keyframes rl-node-in {
+  0%   { opacity: 0; transform: scale(0.7); }
+  8%   { opacity: 1; transform: scale(1); }
+  92%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.7); }
+}
+
+/* Goal node gets a brighter, breathing halo. */
+.rl-goal-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-goal 2.4s ease-in-out infinite;
+}
+@keyframes rl-goal {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 0.7;  transform: scale(1.12); }
+}
+
+/* Week markers (scheduling stage). */
+.rl-week {
+  opacity: 0;
+  animation: rl-week-in 6s ease-in-out infinite;
+}
+.rl-week-0 { animation-delay: 3.2s; }
+.rl-week-1 { animation-delay: 3.5s; }
+.rl-week-2 { animation-delay: 3.8s; }
+.rl-week-3 { animation-delay: 4.1s; }
+@keyframes rl-week-in {
+  0%, 45%  { opacity: 0; }
+  55%, 92% { opacity: 1; }
+  100%     { opacity: 0; }
+}
+
+/* ---------- Motivational footer ---------- */
+.rl-motivation {
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--muted);
+  margin: 2px 0 0;
+  opacity: 0.9;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 520px) {
+  .rl-stage { max-width: 340px; aspect-ratio: 4 / 5; }
+  .rl-heading { font-size: 18px; }
+  .rl-sub { font-size: 12.5px; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rl-particle,
+  .rl-datastream,
+  .rl-path-glow,
+  .rl-node,
+  .rl-goal-halo,
+  .rl-week,
+  .rl-status-dot {
+    animation: none !important;
+  }
+  /* Show the finished path + all nodes as a calm static diagram. */
+  .rl-path-glow { stroke-dashoffset: 0; }
+  .rl-node,
+  .rl-week { opacity: 1; }
+  .rl-goal-halo { opacity: 0.5; }
+}
